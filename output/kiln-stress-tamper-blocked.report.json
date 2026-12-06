@@ -1,0 +1,57 @@
+{
+  "order_id": "ORD-KILN-A",
+  "kiln_id": "KILN-A",
+  "mode": "single",
+  "coupon_id": "SW-A-1",
+  "requested_artifact_ids": [
+    "ART-A-1"
+  ],
+  "tested_at": "13:55",
+  "status": "blocked",
+  "checks": [
+    {
+      "code": "CERT_DEADLINE_OK",
+      "severity": "info",
+      "message": "试验时刻 13:55 在订单 ORD-KILN-A 时限 14:00 之内",
+      "details": {
+        "order_id": "ORD-KILN-A",
+        "tested_at": "13:55",
+        "deadline": "14:00"
+      }
+    },
+    {
+      "code": "STRESS_DIRECTION_TAMPERED",
+      "severity": "error",
+      "message": "实物 ART-A-1 登记重点应力方向为 vertical，质量房记录被改成 lateral；只改应力方向不能重办合格票",
+      "details": {
+        "artifact_id": "ART-A-1",
+        "registered": "vertical",
+        "recorded": "lateral"
+      }
+    },
+    {
+      "code": "CABINET_READING_BELOW_BASELINE",
+      "severity": "error",
+      "message": "实物 ART-A-1 入柜实测 31.0MPa 低于合格基线 40.0MPa",
+      "details": {
+        "artifact_id": "ART-A-1",
+        "stress_direction": "lateral",
+        "measured_strength_mpa": 31.0,
+        "min_pass_strength_mpa": 40.0,
+        "measured_at": "2026-12-06T12:30:00+08:00"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "artifact_id": "ART-A-1",
+      "stress_direction": "lateral",
+      "measured_strength_mpa": 31.0,
+      "min_pass_strength_mpa": 40.0,
+      "measured_at": "2026-12-06T12:30:00+08:00"
+    }
+  ],
+  "certificate_ids": [],
+  "released_artifact_ids": [],
+  "dry_run": false
+}

@@ -1,0 +1,172 @@
+{
+  "complete": true,
+  "error_count": 0,
+  "checks": [
+    {
+      "code": "KILN_CHAIN_OK",
+      "severity": "info",
+      "message": "窑 KILN-A 导窑参数与同窑实物身份已在链上登记",
+      "details": {
+        "kiln_id": "KILN-A"
+      }
+    },
+    {
+      "code": "WITNESS_REGISTRATION_OK",
+      "severity": "info",
+      "message": "试片 SW-A-BOTH 层位/覆盖身份链登记一致，且只可折断一次",
+      "details": {
+        "coupon_id": "SW-A-BOTH",
+        "source_layer_id": "L-A-INSERT",
+        "source_cell": [
+          2,
+          2
+        ],
+        "covers_artifact_ids": [
+          "ART-A-1",
+          "ART-A-2"
+        ]
+      }
+    },
+    {
+      "code": "WITNESS_REGISTRATION_OK",
+      "severity": "info",
+      "message": "试片 SW-A-1 层位/覆盖身份链登记一致，且只可折断一次",
+      "details": {
+        "coupon_id": "SW-A-1",
+        "source_layer_id": "L-A-INSERT",
+        "source_cell": [
+          2,
+          2
+        ],
+        "covers_artifact_ids": [
+          "ART-A-1"
+        ]
+      }
+    },
+    {
+      "code": "WITNESS_REGISTRATION_OK",
+      "severity": "info",
+      "message": "试片 SW-A-1-ALT 层位/覆盖身份链登记一致，且只可折断一次",
+      "details": {
+        "coupon_id": "SW-A-1-ALT",
+        "source_layer_id": "L-A-BASE",
+        "source_cell": [
+          4,
+          4
+        ],
+        "covers_artifact_ids": [
+          "ART-A-STOCK-TWIN"
+        ]
+      }
+    },
+    {
+      "code": "KILN_CHAIN_OK",
+      "severity": "info",
+      "message": "窑 KILN-B 导窑参数与同窑实物身份已在链上登记",
+      "details": {
+        "kiln_id": "KILN-B"
+      }
+    },
+    {
+      "code": "WITNESS_REGISTRATION_OK",
+      "severity": "info",
+      "message": "试片 SW-B-1 层位/覆盖身份链登记一致，且只可折断一次",
+      "details": {
+        "coupon_id": "SW-B-1",
+        "source_layer_id": "L-B1",
+        "source_cell": [
+          3,
+          3
+        ],
+        "covers_artifact_ids": [
+          "ART-B-1"
+        ]
+      }
+    }
+  ],
+  "kilns": [
+    {
+      "kiln_id": "KILN-A",
+      "name": "甲窑·两件同外形异层位",
+      "firing_params": {
+        "peak_temp_c": 1230,
+        "hold_minutes": 45,
+        "ramp_c_per_hour": 120,
+        "cooling": "随窑自然降温",
+        "kiln_car_position": "A-03"
+      },
+      "chain_ok": true
+    },
+    {
+      "kiln_id": "KILN-B",
+      "name": "乙窑·单件",
+      "firing_params": {
+        "peak_temp_c": 1210,
+        "hold_minutes": 40,
+        "ramp_c_per_hour": 110,
+        "cooling": "随窑自然降温",
+        "kiln_car_position": "B-07"
+      },
+      "chain_ok": true
+    }
+  ],
+  "coupons": [
+    {
+      "coupon_id": "SW-A-BOTH",
+      "kiln_id": "KILN-A",
+      "source_layer_id": "L-A-INSERT",
+      "source_cell": [
+        2,
+        2
+      ],
+      "covers_artifact_ids": [
+        "ART-A-1",
+        "ART-A-2"
+      ],
+      "chain_ok": true,
+      "valid": true
+    },
+    {
+      "coupon_id": "SW-A-1",
+      "kiln_id": "KILN-A",
+      "source_layer_id": "L-A-INSERT",
+      "source_cell": [
+        2,
+        2
+      ],
+      "covers_artifact_ids": [
+        "ART-A-1"
+      ],
+      "chain_ok": true,
+      "valid": true
+    },
+    {
+      "coupon_id": "SW-A-1-ALT",
+      "kiln_id": "KILN-A",
+      "source_layer_id": "L-A-BASE",
+      "source_cell": [
+        4,
+        4
+      ],
+      "covers_artifact_ids": [
+        "ART-A-STOCK-TWIN"
+      ],
+      "chain_ok": true,
+      "valid": true
+    },
+    {
+      "coupon_id": "SW-B-1",
+      "kiln_id": "KILN-B",
+      "source_layer_id": "L-B1",
+      "source_cell": [
+        3,
+        3
+      ],
+      "covers_artifact_ids": [
+        "ART-B-1"
+      ],
+      "chain_ok": true,
+      "valid": true
+    }
+  ]
+}

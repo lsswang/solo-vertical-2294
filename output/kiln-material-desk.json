@@ -1,0 +1,128 @@
+{
+  "chain_covered_artifacts": [
+    {
+      "artifact_id": "ART-A-1",
+      "name": "甲窑陶件·面层格位",
+      "kiln_id": "KILN-A",
+      "layer_id": "L-A-INSERT",
+      "cell": [
+        2,
+        2
+      ],
+      "stress_direction": "vertical",
+      "chain_covered": true,
+      "shippable": true,
+      "look_alike_group": "LA-A-TWIN"
+    },
+    {
+      "artifact_id": "ART-A-2",
+      "name": "甲窑陶件·底坯格位",
+      "kiln_id": "KILN-A",
+      "layer_id": "L-A-BASE",
+      "cell": [
+        4,
+        4
+      ],
+      "stress_direction": "vertical",
+      "chain_covered": true,
+      "shippable": true,
+      "look_alike_group": "LA-A-TWIN"
+    },
+    {
+      "artifact_id": "ART-A-STOCK-TWIN",
+      "name": "甲窑同外形库存件（不随订单发）",
+      "kiln_id": "KILN-A",
+      "layer_id": "L-A-BASE",
+      "cell": [
+        4,
+        4
+      ],
+      "stress_direction": "vertical",
+      "chain_covered": true,
+      "shippable": false,
+      "look_alike_group": "LA-A-TWIN"
+    },
+    {
+      "artifact_id": "ART-B-1",
+      "name": "乙窑陶件",
+      "kiln_id": "KILN-B",
+      "layer_id": "L-B1",
+      "cell": [
+        3,
+        3
+      ],
+      "stress_direction": "vertical",
+      "chain_covered": true,
+      "shippable": true,
+      "look_alike_group": "LA-B"
+    }
+  ],
+  "witness_coupons": [
+    {
+      "coupon_id": "SW-A-BOTH",
+      "kiln_id": "KILN-A",
+      "scope": "batch",
+      "source_layer_id": "L-A-INSERT",
+      "source_cell": [
+        2,
+        2
+      ],
+      "covers_artifact_ids": [
+        "ART-A-1",
+        "ART-A-2"
+      ],
+      "chain_registered": true,
+      "state": "intact"
+    },
+    {
+      "coupon_id": "SW-A-1",
+      "kiln_id": "KILN-A",
+      "scope": "single",
+      "source_layer_id": "L-A-INSERT",
+      "source_cell": [
+        2,
+        2
+      ],
+      "covers_artifact_ids": [
+        "ART-A-1"
+      ],
+      "chain_registered": true,
+      "state": "intact"
+    },
+    {
+      "coupon_id": "SW-A-1-ALT",
+      "kiln_id": "KILN-A",
+      "scope": "single",
+      "source_layer_id": "L-A-BASE",
+      "source_cell": [
+        4,
+        4
+      ],
+      "covers_artifact_ids": [
+        "ART-A-STOCK-TWIN"
+      ],
+      "chain_registered": true,
+      "state": "intact"
+    },
+    {
+      "coupon_id": "SW-B-1",
+      "kiln_id": "KILN-B",
+      "scope": "single",
+      "source_layer_id": "L-B1",
+      "source_cell": [
+        3,
+        3
+      ],
+      "covers_artifact_ids": [
+        "ART-B-1"
+      ],
+      "chain_registered": true,
+      "state": "intact"
+    }
+  ],
+  "look_alike_boundary": "同外形组内层次/格位不同的件不得互为试片；试片只对登记覆盖名单负责。",
+  "audit": {
+    "complete": true,
+    "error_count": 0
+  }
+}

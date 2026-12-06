@@ -1,0 +1,51 @@
+{
+  "order_id": "ORD-KILN-B",
+  "kiln_id": "KILN-B",
+  "mode": "single",
+  "coupon_id": "SW-B-1",
+  "requested_artifact_ids": [
+    "ART-B-1"
+  ],
+  "tested_at": "13:30",
+  "status": "certified",
+  "checks": [
+    {
+      "code": "CERT_DEADLINE_OK",
+      "severity": "info",
+      "message": "试验时刻 13:30 在订单 ORD-KILN-B 时限 13:40 之内",
+      "details": {
+        "order_id": "ORD-KILN-B",
+        "tested_at": "13:30",
+        "deadline": "13:40"
+      }
+    },
+    {
+      "code": "CABINET_READING_ACCEPTED",
+      "severity": "info",
+      "message": "实物 ART-B-1 采纳方向 vertical 入柜实测 55.1MPa（基线 40.0MPa）",
+      "details": {
+        "artifact_id": "ART-B-1",
+        "stress_direction": "vertical",
+        "measured_strength_mpa": 55.1,
+        "min_pass_strength_mpa": 40.0,
+        "measured_at": "2026-12-06T12:35:00+08:00"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "artifact_id": "ART-B-1",
+      "stress_direction": "vertical",
+      "measured_strength_mpa": 55.1,
+      "min_pass_strength_mpa": 40.0,
+      "measured_at": "2026-12-06T12:35:00+08:00"
+    }
+  ],
+  "certificate_ids": [
+    "CERT-ART-B-1"
+  ],
+  "released_artifact_ids": [
+    "ART-B-1"
+  ],
+  "dry_run": false
+}

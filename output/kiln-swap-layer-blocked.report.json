@@ -1,0 +1,70 @@
+{
+  "order_id": "ORD-KILN-A",
+  "kiln_id": "KILN-A",
+  "mode": "single",
+  "coupon_id": "SW-A-1-ALT",
+  "requested_artifact_ids": [
+    "ART-A-1"
+  ],
+  "tested_at": "13:55",
+  "status": "blocked",
+  "checks": [
+    {
+      "code": "CERT_DEADLINE_OK",
+      "severity": "info",
+      "message": "试验时刻 13:55 在订单 ORD-KILN-A 时限 14:00 之内",
+      "details": {
+        "order_id": "ORD-KILN-A",
+        "tested_at": "13:55",
+        "deadline": "14:00"
+      }
+    },
+    {
+      "code": "WITNESS_CROSS_LAYER_LOOKALIKE",
+      "severity": "error",
+      "message": "试片 SW-A-1-ALT 取自层 L-A-BASE，实物 ART-A-1 在层 L-A-INSERT；外形相同也不得跨层位互为试片",
+      "details": {
+        "coupon_id": "SW-A-1-ALT",
+        "artifact_id": "ART-A-1",
+        "coupon_layer_id": "L-A-BASE",
+        "artifact_layer_id": "L-A-INSERT"
+      }
+    },
+    {
+      "code": "SINGLE_COUPON_SCOPE_MISMATCH",
+      "severity": "error",
+      "message": "单件试验要求试片只覆盖该件 ART-A-1，试片 SW-A-1-ALT 覆盖 ['ART-A-STOCK-TWIN']",
+      "details": {
+        "coupon_id": "SW-A-1-ALT",
+        "target": "ART-A-1",
+        "actual": [
+          "ART-A-STOCK-TWIN"
+        ]
+      }
+    },
+    {
+      "code": "CABINET_READING_ACCEPTED",
+      "severity": "info",
+      "message": "实物 ART-A-1 采纳方向 vertical 入柜实测 52.4MPa（基线 40.0MPa）",
+      "details": {
+        "artifact_id": "ART-A-1",
+        "stress_direction": "vertical",
+        "measured_strength_mpa": 52.4,
+        "min_pass_strength_mpa": 40.0,
+        "measured_at": "2026-12-06T12:30:00+08:00"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "artifact_id": "ART-A-1",
+      "stress_direction": "vertical",
+      "measured_strength_mpa": 52.4,
+      "min_pass_strength_mpa": 40.0,
+      "measured_at": "2026-12-06T12:30:00+08:00"
+    }
+  ],
+  "certificate_ids": [],
+  "released_artifact_ids": [],
+  "dry_run": false
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同日两窑等票 · 检测员一次窗口调度</title><style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans CJK SC",
+       "Microsoft YaHei", sans-serif; background:#f6f1e8; color:#2b2118; }
+header { padding:22px 28px; background:#3f2410; color:#fff7ed; }
+header h1 { margin:0 0 6px; font-size:22px; }
+header p { margin:0; opacity:.86; line-height:1.6; }
+main { display:grid; grid-template-columns: minmax(0,1.55fr) minmax(300px,.9fr); gap:18px;
+       padding:18px 22px; align-items:start; }
+.card { background:#fffdf8; border:1px solid #e2d3bd; border-radius:14px; padding:16px;
+        box-shadow:0 2px 10px rgba(80,50,20,.08); }
+.card h2 { margin:0 0 12px; font-size:17px; border-left:4px solid #b45309; padding-left:9px; }
+.svg-wrap { overflow:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { border-bottom:1px solid #eadfce; padding:7px 6px; text-align:left; vertical-align:top; }
+th { color:#7c4a21; background:#fbf3e6; }
+.badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+.ready { background:#dcfce7; color:#166534; }
+.blocked { background:#fee2e2; color:#991b1b; }
+.info { background:#e0f2fe; color:#075985; }
+.warning { background:#fef3c7; color:#92400e; }
+.error { background:#fee2e2; color:#991b1b; }
+.check { padding:8px 10px; border-radius:9px; margin:7px 0; font-size:13px; line-height:1.55;
+         border:1px solid transparent; }
+.check.error { background:#fff1f2; border-color:#fecdd3; }
+.check.warning { background:#fffbeb; border-color:#fde68a; }
+.check.info { background:#f0f9ff; border-color:#bae6fd; }
+.muted { color:#78644f; font-size:12px; line-height:1.6; }
+.kv { display:grid; grid-template-columns: 118px 1fr; gap:5px 10px; font-size:13px; }
+.kv dt { color:#78644f; } .kv dd { margin:0; word-break:break-word; }
+footer { padding:0 22px 24px; color:#78644f; font-size:12px; }
+@media (max-width: 980px) { main { grid-template-columns:1fr; } }
+</style></head>
+<body>
+<header><h1>同日两窑等票 · 检测员一次窗口调度</h1>
+<p>检测员 13:10 起：一次整批完整试验 30 分钟，
+或一次单件试验 20 分钟。推荐排法：
+<code>plan-split-singles</code></p></header>
+<main>
+  <section><section class="card"><h2>plan-batch-a-first <span class="badge blocked">blocked</span></h2><p>13:10 起只做一次整批完整试验：甲整批（耐热夹 13:40 测完），乙只能排到其后</p><table><thead><tr><th>订单</th><th>模式</th><th>试片</th><th>起</th><th>止</th><th>时限</th><th>按时</th><th>dry-run 结论</th><th>错误码</th></tr></thead><tbody><tr><td>ORD-KILN-A</td><td>batch</td><td>SW-A-BOTH</td><td>13:10</td><td>13:40</td><td>14:00</td><td>是</td><td>certified</td><td>—</td></tr><tr><td>ORD-KILN-B</td><td>single</td><td>SW-B-1</td><td>13:40</td><td>14:00</td><td>13:40</td><td>否</td><td>blocked</td><td>CERT_DEADLINE_MISSED</td></tr></tbody></table><p class="muted">检测员能力内：False；闸门全过：False</p></section><section class="card"><h2>plan-batch-b-then-a <span class="badge blocked">blocked</span></h2><p>先乙单件，再对甲做一次整批完整试验（30 分钟）</p><table><thead><tr><th>订单</th><th>模式</th><th>试片</th><th>起</th><th>止</th><th>时限</th><th>按时</th><th>dry-run 结论</th><th>错误码</th></tr></thead><tbody><tr><td>ORD-KILN-B</td><td>single</td><td>SW-B-1</td><td>13:10</td><td>13:30</td><td>13:40</td><td>是</td><td>certified</td><td>—</td></tr><tr><td>ORD-KILN-A</td><td>batch</td><td>SW-A-BOTH</td><td>13:30</td><td>14:00</td><td>14:00</td><td>是</td><td>certified</td><td>—</td></tr></tbody></table><p class="muted">检测员能力内：False；闸门全过：True</p></section><section class="card"><h2>plan-split-singles <span class="badge ready">feasible</span></h2><p>先给乙做单件试验，再在 14:00 前用单件试片检完甲的一件</p><table><thead><tr><th>订单</th><th>模式</th><th>试片</th><th>起</th><th>止</th><th>时限</th><th>按时</th><th>dry-run 结论</th><th>错误码</th></tr></thead><tbody><tr><td>ORD-KILN-B</td><td>single</td><td>SW-B-1</td><td>13:10</td><td>13:30</td><td>13:40</td><td>是</td><td>certified</td><td>—</td></tr><tr><td>ORD-KILN-A</td><td>single</td><td>SW-A-1</td><td>13:30</td><td>13:50</td><td>14:00</td><td>是</td><td>certified</td><td>—</td></tr></tbody></table><p class="muted">检测员能力内：True；闸门全过：True</p></section>
+    <section class="card"><h2>实际放出实物</h2><p>ART-A-1, ART-B-1</p>
+      <h2>待办合格票</h2><table><thead><tr><th>订单</th><th>实物</th><th>合格票</th><th>状态</th></tr></thead><tbody><tr><td>ORD-KILN-A</td><td>ART-A-1</td><td>CERT-ART-A-1</td><td>issued</td></tr><tr><td>ORD-KILN-A</td><td>ART-A-2</td><td>—</td><td>pending</td></tr><tr><td>ORD-KILN-B</td><td>ART-B-1</td><td>CERT-ART-B-1</td><td>issued</td></tr></tbody></table>
+      <h2>剩余见证试片</h2><table><thead><tr><th>见证试片</th><th>窑</th><th>用途</th><th>状态</th><th>取出层次</th><th>格位</th><th>覆盖实物</th></tr></thead><tbody><tr><td>SW-A-BOTH</td><td>KILN-A</td><td>整批</td><td>intact</td><td>L-A-INSERT</td><td>[2, 2]</td><td>ART-A-1, ART-A-2</td></tr><tr><td>SW-A-1</td><td>KILN-A</td><td>单件</td><td>consumed</td><td>L-A-INSERT</td><td>[2, 2]</td><td>ART-A-1</td></tr><tr><td>SW-A-1-ALT</td><td>KILN-A</td><td>单件</td><td>intact</td><td>L-A-BASE</td><td>[4, 4]</td><td>ART-A-STOCK-TWIN</td></tr><tr><td>SW-B-1</td><td>KILN-B</td><td>单件</td><td>consumed</td><td>L-B1</td><td>[3, 3]</td><td>ART-B-1</td></tr></tbody></table></section>
+  </section>
+  <aside><section class="card"><h2>结论说明</h2>
+  <p class="muted">先做甲整批会错过乙 13:40 时限；先乙单件再甲整批超出检测员一次窗口能力。
+  唯一可行：先乙单件（13:30 完），再逐件验甲一件（13:50 完）。甲的另一件留下待办票。</p>
+  </section></aside>
+</main>
+<footer>由 clay_mold 烧后合格票引擎生成；可离线打开。</footer>
+</body></html>

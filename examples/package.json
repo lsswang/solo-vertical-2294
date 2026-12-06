@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "package_id": "CLAY-MOLD-EXERCISE-2186",
-  "title": "陶模分层核验、对齐、材料工具与开窑调度样包",
+  "title": "陶模分层核验、对齐、材料工具、开窑调度与烧后合格票样包",
   "created_for": "Standalone vertical software exercise 2186",
   "chain": [
     {
@@ -115,6 +115,54 @@
       "digest": "f33570b5d4a725debab55266d7a26f15b78fc1ddeaea5c053e77880eb64b5fa0",
       "prev_hash": "c6b6dbbbf65f09ff94459f05c3bb9f2055f8de81643e69d91697353f43ab665d",
       "hash": "aecb9e93b815b4e52e060a997b97017588d7baa54da1cc9f7c224ab9db150b06"
+    },
+    {
+      "seq": 14,
+      "kind": "kiln_firing",
+      "subject_id": "KILN-A",
+      "digest": "26c9740ebe85bcd29f59d0717591cf16eecc8815b0b19dc4554ad5c5d9724b8f",
+      "prev_hash": "aecb9e93b815b4e52e060a997b97017588d7baa54da1cc9f7c224ab9db150b06",
+      "hash": "99e068cd6d599048607f8a36f8780d2437ad2227a056408cb398d28fd8309aab"
+    },
+    {
+      "seq": 15,
+      "kind": "kiln_firing",
+      "subject_id": "KILN-B",
+      "digest": "211462e19826c3d07f1f564933bd0b62b0b344389e8ba14459c60edcbc5cbb57",
+      "prev_hash": "99e068cd6d599048607f8a36f8780d2437ad2227a056408cb398d28fd8309aab",
+      "hash": "9a59ff6c58ca11a78ec9a076d61d16cb800266903cab06d90333c8e85021df8b"
+    },
+    {
+      "seq": 16,
+      "kind": "witness_coupon",
+      "subject_id": "SW-A-BOTH",
+      "digest": "2f0ff48092dc915713ab6d7db67725c8be7c1c0b9dda8d76d9dd9f1e6c490dea",
+      "prev_hash": "9a59ff6c58ca11a78ec9a076d61d16cb800266903cab06d90333c8e85021df8b",
+      "hash": "1a3291b0839c5839d5a69e6d4a40f48f2c20d8437512dfaba035f416faa6dfa0"
+    },
+    {
+      "seq": 17,
+      "kind": "witness_coupon",
+      "subject_id": "SW-A-1",
+      "digest": "72f2af6bf73168a5106676f27eddeb622c32c72f9d8ccfba916200239db8e867",
+      "prev_hash": "1a3291b0839c5839d5a69e6d4a40f48f2c20d8437512dfaba035f416faa6dfa0",
+      "hash": "6e896f544fe70e3e792e949f4c5839963f7e51fac237cbecd82907d245a5f8a0"
+    },
+    {
+      "seq": 18,
+      "kind": "witness_coupon",
+      "subject_id": "SW-A-1-ALT",
+      "digest": "43859c84e0709a68615ffdafb10a7bee4904bb8256d9217283c0e12914204d84",
+      "prev_hash": "6e896f544fe70e3e792e949f4c5839963f7e51fac237cbecd82907d245a5f8a0",
+      "hash": "dcbf528099d718a804e00c3d4ad4a7c2fe07b0e3e75f3918b446f63e9017b941"
+    },
+    {
+      "seq": 19,
+      "kind": "witness_coupon",
+      "subject_id": "SW-B-1",
+      "digest": "aacb90e242d7b2fdad786eae5dc3cd10ad865e5640a9f4dbce2f993ef53a87a4",
+      "prev_hash": "dcbf528099d718a804e00c3d4ad4a7c2fe07b0e3e75f3918b446f63e9017b941",
+      "hash": "a00bf786b4c4185cc72b9a27d10b2e32f0f560b45bb511aca2ff61091cb07c50"
     }
   ],
   "datums": [
@@ -944,6 +992,241 @@
         "revision": "r2"
       },
       "note": "作者刚批准改独立嵌片的局部纹样；嵌片可复刻且保留更换能力。"
+    }
+  ],
+  "kilns": [
+    {
+      "kiln_id": "KILN-A",
+      "name": "甲窑·两件同外形异层位",
+      "firing_params": {
+        "peak_temp_c": 1230,
+        "hold_minutes": 45,
+        "ramp_c_per_hour": 120,
+        "cooling": "随窑自然降温",
+        "kiln_car_position": "A-03"
+      },
+      "artifacts": [
+        {
+          "artifact_id": "ART-A-1",
+          "kiln_id": "KILN-A",
+          "name": "甲窑陶件·面层格位",
+          "layer_id": "L-A-INSERT",
+          "cell": [
+            2,
+            2
+          ],
+          "stress_direction": "vertical",
+          "look_alike_group": "LA-A-TWIN",
+          "shippable": true
+        },
+        {
+          "artifact_id": "ART-A-2",
+          "kiln_id": "KILN-A",
+          "name": "甲窑陶件·底坯格位",
+          "layer_id": "L-A-BASE",
+          "cell": [
+            4,
+            4
+          ],
+          "stress_direction": "vertical",
+          "look_alike_group": "LA-A-TWIN",
+          "shippable": true
+        },
+        {
+          "artifact_id": "ART-A-STOCK-TWIN",
+          "kiln_id": "KILN-A",
+          "name": "甲窑同外形库存件（不随订单发）",
+          "layer_id": "L-A-BASE",
+          "cell": [
+            4,
+            4
+          ],
+          "stress_direction": "vertical",
+          "look_alike_group": "LA-A-TWIN",
+          "shippable": false,
+          "note": "与 ART-A-1 外形相同但真实层位不同；材料台不得让它与面层货互为试片。"
+        }
+      ],
+      "witness_coupons": [
+        {
+          "coupon_id": "SW-A-BOTH",
+          "kiln_id": "KILN-A",
+          "source_layer_id": "L-A-INSERT",
+          "source_cell": [
+            2,
+            2
+          ],
+          "scope": "batch",
+          "covers_artifact_ids": [
+            "ART-A-1",
+            "ART-A-2"
+          ],
+          "breakable_once": true,
+          "state": "intact",
+          "note": "已登记覆盖甲窑两件的整批见证试片，只能折断一次。"
+        },
+        {
+          "coupon_id": "SW-A-1",
+          "kiln_id": "KILN-A",
+          "source_layer_id": "L-A-INSERT",
+          "source_cell": [
+            2,
+            2
+          ],
+          "scope": "single",
+          "covers_artifact_ids": [
+            "ART-A-1"
+          ],
+          "breakable_once": true,
+          "state": "intact",
+          "note": "只对应甲窑第一件的单件见证试片。"
+        },
+        {
+          "coupon_id": "SW-A-1-ALT",
+          "kiln_id": "KILN-A",
+          "source_layer_id": "L-A-BASE",
+          "source_cell": [
+            4,
+            4
+          ],
+          "scope": "single",
+          "covers_artifact_ids": [
+            "ART-A-STOCK-TWIN"
+          ],
+          "breakable_once": true,
+          "state": "intact",
+          "note": "链上只覆盖底坯层同外形库存件；拿去给面层 ART-A-1 重办必须被挡。"
+        }
+      ]
+    },
+    {
+      "kiln_id": "KILN-B",
+      "name": "乙窑·单件",
+      "firing_params": {
+        "peak_temp_c": 1210,
+        "hold_minutes": 40,
+        "ramp_c_per_hour": 110,
+        "cooling": "随窑自然降温",
+        "kiln_car_position": "B-07"
+      },
+      "artifacts": [
+        {
+          "artifact_id": "ART-B-1",
+          "kiln_id": "KILN-B",
+          "name": "乙窑陶件",
+          "layer_id": "L-B1",
+          "cell": [
+            3,
+            3
+          ],
+          "stress_direction": "vertical",
+          "look_alike_group": "LA-B",
+          "shippable": true
+        }
+      ],
+      "witness_coupons": [
+        {
+          "coupon_id": "SW-B-1",
+          "kiln_id": "KILN-B",
+          "source_layer_id": "L-B1",
+          "source_cell": [
+            3,
+            3
+          ],
+          "scope": "single",
+          "covers_artifact_ids": [
+            "ART-B-1"
+          ],
+          "breakable_once": true,
+          "state": "intact",
+          "note": "乙窑只能靠自己的单件见证试片。"
+        }
+      ]
+    }
+  ],
+  "quality_room": {
+    "test_stations": [
+      {
+        "id": "STATION-QA-DESTRUCT",
+        "type": "destructive_witness",
+        "name": "质量房破坏性试验工位",
+        "available": true,
+        "tool_id": "TOOL-HEAT-CLAMP-01"
+      }
+    ],
+    "tools": [
+      {
+        "id": "TOOL-HEAT-CLAMP-01",
+        "name": "耐热夹",
+        "full_batch_test_minutes": 30,
+        "single_piece_test_minutes": 20,
+        "available": true
+      }
+    ],
+    "stress_plan": {
+      "allowed_directions": [
+        "vertical",
+        "lateral"
+      ],
+      "min_pass_strength_mpa": 40.0,
+      "note": "各件重点应力方向按实物登记；入柜实测值原样采纳，不做平滑替换。"
+    },
+    "cabinet_readings": {
+      "ART-A-1": {
+        "vertical": {
+          "value_mpa": 52.4,
+          "measured_at": "2026-12-06T12:30:00+08:00"
+        },
+        "lateral": {
+          "value_mpa": 31.0,
+          "measured_at": "2026-12-06T12:30:00+08:00"
+        }
+      },
+      "ART-A-2": {
+        "vertical": {
+          "value_mpa": 49.8,
+          "measured_at": "2026-12-06T12:32:00+08:00"
+        },
+        "lateral": {
+          "value_mpa": 33.5,
+          "measured_at": "2026-12-06T12:32:00+08:00"
+        }
+      },
+      "ART-B-1": {
+        "vertical": {
+          "value_mpa": 55.1,
+          "measured_at": "2026-12-06T12:35:00+08:00"
+        },
+        "lateral": {
+          "value_mpa": 29.7,
+          "measured_at": "2026-12-06T12:35:00+08:00"
+        }
+      }
+    }
+  },
+  "kiln_orders": [
+    {
+      "order_id": "ORD-KILN-A",
+      "customer": "甲",
+      "kiln_id": "KILN-A",
+      "artifact_ids": [
+        "ART-A-1",
+        "ART-A-2"
+      ],
+      "test_station_id": "STATION-QA-DESTRUCT",
+      "certificate_deadline": "14:00",
+      "shipping_entry": "GATE-SHIP-01"
+    },
+    {
+      "order_id": "ORD-KILN-B",
+      "customer": "乙",
+      "kiln_id": "KILN-B",
+      "artifact_ids": [
+        "ART-B-1"
+      ],
+      "test_station_id": "STATION-QA-DESTRUCT",
+      "certificate_deadline": "13:40",
+      "shipping_entry": "GATE-SHIP-01"
     }
   ]
 }

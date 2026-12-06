@@ -22,6 +22,19 @@ from .core import (
     evaluate_order,
 )
 from .render import write_artifact
+from .kiln import (
+    QualityLedger,
+    audit_kilns,
+    evaluate_certificate,
+    run_inspection_day,
+    witness_material_desk,
+)
+from .kiln_render import (
+    render_certificate_html,
+    render_desk_html,
+    render_inspection_html,
+    write_html,
+)
 
 DEFAULT_PACKAGE = ROOT / "examples" / "package.json"
 DEFAULT_OUTPUT = ROOT / "output"
@@ -193,17 +206,21 @@ def _write_demo_index(outdir: Path, artifacts: List[Path]) -> Path:
 <title>陶模分层 exercise 2186 · 输出索引</title>
 <style>
 body{{font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;background:#f6f1e8;color:#2b2118;margin:0;padding:32px;line-height:1.7}}
-.card{{max-width:900px;margin:0 auto 20px;background:#fffdf8;border:1px solid #e2d3bd;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(80,50,20,.08)}}
+.card{{max-width:960px;margin:0 auto 20px;background:#fffdf8;border:1px solid #e2d3bd;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(80,50,20,.08)}}
 h1{{margin-top:0;color:#3f2410}} code{{background:#f3e7d3;padding:2px 6px;border-radius:5px}}
 li{{margin:8px 0}} a{{color:#92400e;font-weight:700}}
 </style></head><body>
 <section class="card">
-<h1>陶模分层交付与开窑调度 · 运行结果</h1>
-<p>核心结论：指纹全对不等于跨版本可替换。唯一通过全部对外复刻闸门的定版分层构建是
-<code>BUILD-NORMAL-LEGAL</code>；窑前选择 <code>stacked_whole</code>，由乙使用唯一整坯时段并取得实际坯件。</p>
+<h1>陶模分层交付、开窑调度与烧后合格票 · 运行结果</h1>
+<p>核心结论一：指纹全对不等于跨版本可替换。唯一通过全部对外复刻闸门的定版分层构建是
+<code>BUILD-NORMAL-LEGAL</code>。</p>
+<p>核心结论二：烧后合格票只认真实模拟链登记的层位/格位与一次性见证试片。换层位、改应力
+方向记录或重复折断试片都在同一发货入口被挡。同日两窑等票唯一可行排法是先乙单件、再逐件
+验甲一件：放出 <code>ART-B-1</code> 与 <code>ART-A-1</code>，<code>ART-A-2</code> 留待办票，
+整批试片 <code>SW-A-BOTH</code> 与跨层位试片 <code>SW-A-1-ALT</code> 保持未折断。</p>
 <ul>{links}</ul>
-<p>重新运行：<code>python -m clay_mold demo</code>；新客户入口：<code>python -m clay_mold serve</code> 后打开
-<code>http://127.0.0.1:8765/</code>，或直接打开 <code>web/intake.html</code> 导出 JSON。</p>
+<p>重新运行：<code>python -m clay_mold demo</code>；烧窑命令：
+<code>python -m clay_mold kiln-audit | kiln-desk | certify | inspection-day</code>。</p>
 </section></body></html>
 """
     path = outdir / "index.html"
@@ -280,6 +297,74 @@ def cmd_demo(args: argparse.Namespace) -> int:
     print(f"[7/7] 备选 modular_inset：A={a_result['status']}，"
           f"增量耗料 {a_result['rework']['incremental_clay_mm3']} mm³")
 
+    # ------------------------------------------------------------------
+    # 烧后合格票领域：链登记、材料台、合法普通单、重办阻断、同日调度
+    # ------------------------------------------------------------------
+    kiln_audit_report = audit_kilns(pkg)
+    dump_json(outdir / "kiln-audit.json", kiln_audit_report)
+    print(f"[8/11] 烧窑/试片链审计：complete={kiln_audit_report['complete']}，"
+          f"错误 {kiln_audit_report['error_count']}")
+
+    desk = witness_material_desk(pkg)
+    dump_json(outdir / "kiln-material-desk.json", desk)
+    artifacts.append(write_html(outdir / "kiln-material-desk.html",
+                                render_desk_html(desk, "材料台 · 链上覆盖实物与见证试片清单")))
+    print(f"[9/11] 材料台：链覆盖实物 {len(desk['chain_covered_artifacts'])} 件，"
+          f"见证试片 {len(desk['witness_coupons'])} 片")
+
+    # 构造一窑按时抽检又发出货的普通单（乙窑逐件验，自己的单件试片）。
+    legal_ledger = QualityLedger()
+    legal = evaluate_certificate(pkg, "ORD-KILN-B", "single", "SW-B-1", ["ART-B-1"],
+                                 legal_ledger, tested_at="13:30")
+    dump_json(outdir / "kiln-legal-cert.report.json", legal)
+    artifacts.append(write_html(outdir / "kiln-legal-cert.html",
+                                render_certificate_html(legal, "普通烧窑单 · 乙窑按时抽检发货",
+                                                        "独立见证逐件验；入柜实测原值采纳，试片折断销减")))
+    print(f"[10/11] 合法烧窑普通单：{legal['status']}，票 {legal['certificate_ids']}，"
+          f"放出 {legal['released_artifact_ids']}")
+
+    # 同一发货入口重办 A：保持实测不动，只切换见证片层位 / 只改应力方向。
+    swap_layer = evaluate_certificate(
+        pkg, "ORD-KILN-A", "single", "SW-A-1-ALT", ["ART-A-1"], QualityLedger(),
+        tested_at="13:55")
+    dump_json(outdir / "kiln-swap-layer-blocked.report.json", swap_layer)
+    artifacts.append(write_html(outdir / "kiln-swap-layer-blocked.html",
+                                render_certificate_html(swap_layer, "重办阻断 · 切换见证片层位",
+                                                        "外形相同但不同层位的货不得互为试片")))
+    swap_codes = [c["code"] for c in swap_layer["checks"] if c["severity"] == "error"]
+
+    stress_tamper = evaluate_certificate(
+        pkg, "ORD-KILN-A", "single", "SW-A-1", ["ART-A-1"], QualityLedger(),
+        tested_at="13:55", stress_override={"ART-A-1": "lateral"})
+    dump_json(outdir / "kiln-stress-tamper-blocked.report.json", stress_tamper)
+    artifacts.append(write_html(outdir / "kiln-stress-tamper-blocked.html",
+                                render_certificate_html(stress_tamper, "重办阻断 · 只改应力方向记录",
+                                                        "实测值不动也不允许更换证据口径")))
+    stress_codes = [c["code"] for c in stress_tamper["checks"] if c["severity"] == "error"]
+
+    # 同一试片折断后再办一次：第二个班不能再折（仍在订单时限内提出）。
+    replay_ledger = QualityLedger()
+    evaluate_certificate(pkg, "ORD-KILN-B", "single", "SW-B-1", ["ART-B-1"],
+                         replay_ledger, tested_at="13:30")
+    replay = evaluate_certificate(pkg, "ORD-KILN-B", "single", "SW-B-1", ["ART-B-1"],
+                                  replay_ledger, tested_at="13:35")
+    dump_json(outdir / "kiln-replay-consumed-blocked.report.json", replay)
+    artifacts.append(write_html(outdir / "kiln-replay-consumed-blocked.html",
+                                render_certificate_html(replay, "重办阻断 · 见证试片已折断销减",
+                                                        "破坏性试验一次一片；第二个班不能再折同一片")))
+    replay_codes = [c["code"] for c in replay["checks"] if c["severity"] == "error"]
+    print(f"        重办阻断：换层位={swap_codes}；改应力方向={stress_codes}；"
+          f"二次折断={replay_codes}")
+
+    day = run_inspection_day(pkg)
+    dump_json(outdir / "inspection-day.json", day)
+    artifacts.append(write_html(outdir / "inspection-day.html",
+                                render_inspection_html(day, "同日两窑等票 · 检测员一次窗口调度")))
+    print(f"[11/11] 同日调度：推荐 {day['recommended_plan_id']}；"
+          f"放出 {day['released_artifact_ids']}；"
+          f"待办 {[p['artifact_id'] for p in day['pending_certificates'] if p['status'] == 'pending']}；"
+          f"剩余试片 {[c['coupon_id'] for c in day['remaining_coupons'] if c['state'] == 'intact']}")
+
     intake_path = ROOT / "examples" / "new-customer.json"
     if intake_path.exists():
         receipt = validate_intake(load_json(intake_path))
@@ -294,6 +379,98 @@ def cmd_demo(args: argparse.Namespace) -> int:
     index = _write_demo_index(outdir, artifacts)
     print(f"输出索引: {index}")
     print("DEMO_OK")
+    return 0
+
+
+def cmd_kiln_audit(args: argparse.Namespace) -> int:
+    package_path = Path(args.package)
+    pkg = load_json(package_path)
+    report = audit_kilns(pkg)
+    if args.json:
+        dump_json(args.json, report)
+        print(f"烧窑/试片链审计已写入 {args.json}")
+    print(f"烧窑链审计 complete={report['complete']}，错误 {report['error_count']}")
+    _print_checks({"checks": report["checks"]})
+    return 0 if report["complete"] else 3
+
+
+def cmd_kiln_desk(args: argparse.Namespace) -> int:
+    package_path = Path(args.package)
+    pkg = load_json(package_path)
+    desk = witness_material_desk(pkg)
+    outdir = Path(args.outdir) if args.outdir else DEFAULT_OUTPUT
+    outdir.mkdir(parents=True, exist_ok=True)
+    json_path = dump_json(outdir / "kiln-material-desk.json", desk)
+    html_path = write_html(outdir / "kiln-material-desk.html",
+                           render_desk_html(desk, "材料台 · 链上覆盖实物与见证试片清单"))
+    print("链上覆盖实物:")
+    for art in desk["chain_covered_artifacts"]:
+        print(f"  - {art['artifact_id']} 窑={art['kiln_id']} 层={art['layer_id']} "
+              f"格位={art['cell']} covered={art['chain_covered']} shippable={art.get('shippable', True)}")
+    print("见证试片:")
+    for coupon in desk["witness_coupons"]:
+        print(f"  - {coupon['coupon_id']} scope={coupon.get('scope')} "
+              f"层={coupon['source_layer_id']} 格位={coupon['source_cell']} "
+              f"覆盖={coupon['covers_artifact_ids']} valid={coupon['chain_registered']}")
+    print(f"JSON: {json_path}\nHTML: {html_path}")
+    return 0 if desk["audit"]["complete"] else 3
+
+
+def cmd_certify(args: argparse.Namespace) -> int:
+    package_path = Path(args.package)
+    pkg = load_json(package_path)
+    ledger = QualityLedger()
+    artifact_ids = [x.strip() for x in args.artifacts.split(",") if x.strip()]
+    overrides: Dict[str, str] = {}
+    if args.stress_override:
+        for token in args.stress_override:
+            artifact_id, direction = token.split("=", 1)
+            overrides[artifact_id.strip()] = direction.strip()
+    result = evaluate_certificate(
+        pkg, args.order, args.mode, args.coupon, artifact_ids, ledger,
+        tested_at=args.tested_at, stress_override=overrides, dry_run=args.dry_run)
+    outdir = Path(args.outdir) if args.outdir else DEFAULT_OUTPUT
+    outdir.mkdir(parents=True, exist_ok=True)
+    tag = args.basename or f"cert-{args.order.lower()}-{args.mode}-{args.coupon.lower()}"
+    if result["status"] != "certified":
+        tag += ".blocked"
+    dump_json(outdir / f"{tag}.report.json", result)
+    write_html(outdir / f"{tag}.html",
+               render_certificate_html(result, f"合格票办理 · {args.order}",
+                                       f"模式={args.mode} 试片={args.coupon}"))
+    print(f"订单 {args.order} 合格票办理: {result['status']}")
+    _print_checks(result)
+    if result["certificate_ids"]:
+        print(f"签发: {result['certificate_ids']}；放出实物: {result['released_artifact_ids']}")
+    return 0 if result["status"] == "certified" else 3
+
+
+def cmd_inspection_day(args: argparse.Namespace) -> int:
+    package_path = Path(args.package)
+    pkg = load_json(package_path)
+    day = run_inspection_day(pkg)
+    outdir = Path(args.outdir) if args.outdir else DEFAULT_OUTPUT
+    outdir.mkdir(parents=True, exist_ok=True)
+    dump_json(outdir / "inspection-day.json", day)
+    write_html(outdir / "inspection-day.html",
+               render_inspection_html(day, "同日两窑等票 · 检测员一次窗口调度"))
+    print(f"推荐排法: {day['recommended_plan_id']}")
+    for plan in day["plans"]:
+        flag = "可行" if plan["feasible"] else "不可行"
+        print(f"  [{flag}] {plan['plan_id']}: {plan['description']}")
+        for job in plan["jobs"]:
+            print(f"      {job['order_id']} {job['mode']} {job['coupon_id']} "
+                  f"{job['start_at']}->{job['end_at']} 时限{job['deadline']} "
+                  f"按时={job['meets_deadline']} 结论={job['dry_run_status']} "
+                  f"{job['error_codes']}")
+    print(f"实际放出实物: {day['released_artifact_ids']}")
+    print("待办合格票:")
+    for row in day["pending_certificates"]:
+        print(f"  - {row['order_id']} {row['artifact_id']} {row['status']} {row.get('ticket')}")
+    print("剩余试片:")
+    for coupon in day["remaining_coupons"]:
+        print(f"  - {coupon['coupon_id']} {coupon['scope']} {coupon['state']} "
+              f"层={coupon['source_layer_id']} 格位={coupon['source_cell']}")
     return 0
 
 
@@ -437,6 +614,35 @@ def build_parser() -> argparse.ArgumentParser:
     p_intake.add_argument("--input", required=True)
     p_intake.add_argument("--outdir")
     p_intake.set_defaults(func=cmd_intake)
+
+    p_kiln_audit = sub.add_parser("kiln-audit", help="核验烧窑导窑参数与见证试片的模拟链登记")
+    p_kiln_audit.add_argument("--package", default=str(DEFAULT_PACKAGE))
+    p_kiln_audit.add_argument("--json")
+    p_kiln_audit.set_defaults(func=cmd_kiln_audit)
+
+    p_kiln_desk = sub.add_parser("kiln-desk", help="材料台：链上覆盖实物与可折断见证试片清单")
+    p_kiln_desk.add_argument("--package", default=str(DEFAULT_PACKAGE))
+    p_kiln_desk.add_argument("--outdir")
+    p_kiln_desk.set_defaults(func=cmd_kiln_desk)
+
+    p_certify = sub.add_parser("certify", help="质量房同一发货入口办理一次合格票（折断一片试片）")
+    p_certify.add_argument("order", help="烧窑订单 id，如 ORD-KILN-A")
+    p_certify.add_argument("--mode", choices=["batch", "single"], required=True)
+    p_certify.add_argument("--coupon", required=True, help="见证试片 id")
+    p_certify.add_argument("--artifacts", required=True, help="逗号分隔的实物 id")
+    p_certify.add_argument("--tested-at", dest="tested_at", help="试验完成时刻 HH:MM")
+    p_certify.add_argument("--stress-override", dest="stress_override", action="append",
+                           help="只改质量房应力方向记录，如 ART-A-1=lateral（应被挡）")
+    p_certify.add_argument("--dry-run", action="store_true", help="只推演不销减试片/不发票")
+    p_certify.add_argument("--package", default=str(DEFAULT_PACKAGE))
+    p_certify.add_argument("--outdir")
+    p_certify.add_argument("--basename")
+    p_certify.set_defaults(func=cmd_certify)
+
+    p_day = sub.add_parser("inspection-day", help="同日两窑等票：检测员一次窗口调度推演与执行")
+    p_day.add_argument("--package", default=str(DEFAULT_PACKAGE))
+    p_day.add_argument("--outdir")
+    p_day.set_defaults(func=cmd_inspection_day)
 
     p_demo = sub.add_parser("demo", help="运行题面全部场景并生成输出")
     p_demo.add_argument("--package", default=str(DEFAULT_PACKAGE))

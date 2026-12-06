@@ -221,6 +221,84 @@ def build_drawings() -> list[dict]:
     ]
 
 
+def build_kilns() -> list[dict]:
+    """烧后实物与每窑保留的可折断见证试片。
+
+    甲窑两件外形相同但取自不同真实层次/格位；另有一片取自底坯层的同外形
+    货，用来演示“不同层位的货不得互为试片”。
+    """
+    return [
+        {
+            "kiln_id": "KILN-A",
+            "name": "甲窑·两件同外形异层位",
+            "firing_params": {
+                "peak_temp_c": 1230, "hold_minutes": 45,
+                "ramp_c_per_hour": 120, "cooling": "随窑自然降温",
+                "kiln_car_position": "A-03",
+            },
+            "artifacts": [
+                {"artifact_id": "ART-A-1", "kiln_id": "KILN-A", "name": "甲窑陶件·面层格位",
+                 "layer_id": "L-A-INSERT", "cell": [2, 2],
+                 "stress_direction": "vertical", "look_alike_group": "LA-A-TWIN",
+                 "shippable": True},
+                {"artifact_id": "ART-A-2", "kiln_id": "KILN-A", "name": "甲窑陶件·底坯格位",
+                 "layer_id": "L-A-BASE", "cell": [4, 4],
+                 "stress_direction": "vertical", "look_alike_group": "LA-A-TWIN",
+                 "shippable": True},
+                {"artifact_id": "ART-A-STOCK-TWIN", "kiln_id": "KILN-A",
+                 "name": "甲窑同外形库存件（不随订单发）",
+                 "layer_id": "L-A-BASE", "cell": [4, 4],
+                 "stress_direction": "vertical", "look_alike_group": "LA-A-TWIN",
+                 "shippable": False,
+                 "note": "与 ART-A-1 外形相同但真实层位不同；材料台不得让它与面层货互为试片。"},
+            ],
+            "witness_coupons": [
+                {"coupon_id": "SW-A-BOTH", "kiln_id": "KILN-A",
+                 "source_layer_id": "L-A-INSERT", "source_cell": [2, 2],
+                 "scope": "batch",
+                 "covers_artifact_ids": ["ART-A-1", "ART-A-2"],
+                 "breakable_once": True, "state": "intact",
+                 "note": "已登记覆盖甲窑两件的整批见证试片，只能折断一次。"},
+                {"coupon_id": "SW-A-1", "kiln_id": "KILN-A",
+                 "source_layer_id": "L-A-INSERT", "source_cell": [2, 2],
+                 "scope": "single",
+                 "covers_artifact_ids": ["ART-A-1"],
+                 "breakable_once": True, "state": "intact",
+                 "note": "只对应甲窑第一件的单件见证试片。"},
+                {"coupon_id": "SW-A-1-ALT", "kiln_id": "KILN-A",
+                 "source_layer_id": "L-A-BASE", "source_cell": [4, 4],
+                 "scope": "single",
+                 "covers_artifact_ids": ["ART-A-STOCK-TWIN"],
+                 "breakable_once": True, "state": "intact",
+                 "note": "链上只覆盖底坯层同外形库存件；拿去给面层 ART-A-1 重办必须被挡。"},
+            ],
+        },
+        {
+            "kiln_id": "KILN-B",
+            "name": "乙窑·单件",
+            "firing_params": {
+                "peak_temp_c": 1210, "hold_minutes": 40,
+                "ramp_c_per_hour": 110, "cooling": "随窑自然降温",
+                "kiln_car_position": "B-07",
+            },
+            "artifacts": [
+                {"artifact_id": "ART-B-1", "kiln_id": "KILN-B", "name": "乙窑陶件",
+                 "layer_id": "L-B1", "cell": [3, 3],
+                 "stress_direction": "vertical", "look_alike_group": "LA-B",
+                 "shippable": True},
+            ],
+            "witness_coupons": [
+                {"coupon_id": "SW-B-1", "kiln_id": "KILN-B",
+                 "source_layer_id": "L-B1", "source_cell": [3, 3],
+                 "scope": "single",
+                 "covers_artifact_ids": ["ART-B-1"],
+                 "breakable_once": True, "state": "intact",
+                 "note": "乙窑只能靠自己的单件见证试片。"},
+            ],
+        },
+    ]
+
+
 def build_package() -> dict:
     ORIGINALS.mkdir(parents=True, exist_ok=True)
     drawings = build_drawings()
@@ -410,6 +488,60 @@ def build_package() -> dict:
         },
     ]
 
+    # ------------------------------------------------------------------
+    # 烧窑实物、可折断见证试片与质量房（烧后合格票领域）
+    # ------------------------------------------------------------------
+    kilns = build_kilns()
+
+    quality_room = {
+        "test_stations": [
+            {"id": "STATION-QA-DESTRUCT", "type": "destructive_witness",
+             "name": "质量房破坏性试验工位", "available": True,
+             "tool_id": "TOOL-HEAT-CLAMP-01"},
+        ],
+        "tools": [
+            {"id": "TOOL-HEAT-CLAMP-01", "name": "耐热夹",
+             "full_batch_test_minutes": 30, "single_piece_test_minutes": 20,
+             "available": True},
+        ],
+        "stress_plan": {
+            "allowed_directions": ["vertical", "lateral"],
+            "min_pass_strength_mpa": 40.0,
+            "note": "各件重点应力方向按实物登记；入柜实测值原样采纳，不做平滑替换。",
+        },
+        "cabinet_readings": {
+            "ART-A-1": {
+                "vertical": {"value_mpa": 52.4, "measured_at": "2026-12-06T12:30:00+08:00"},
+                "lateral": {"value_mpa": 31.0, "measured_at": "2026-12-06T12:30:00+08:00"},
+            },
+            "ART-A-2": {
+                "vertical": {"value_mpa": 49.8, "measured_at": "2026-12-06T12:32:00+08:00"},
+                "lateral": {"value_mpa": 33.5, "measured_at": "2026-12-06T12:32:00+08:00"},
+            },
+            "ART-B-1": {
+                "vertical": {"value_mpa": 55.1, "measured_at": "2026-12-06T12:35:00+08:00"},
+                "lateral": {"value_mpa": 29.7, "measured_at": "2026-12-06T12:35:00+08:00"},
+            },
+        },
+    }
+
+    kiln_orders = [
+        {
+            "order_id": "ORD-KILN-A", "customer": "甲", "kiln_id": "KILN-A",
+            "artifact_ids": ["ART-A-1", "ART-A-2"],
+            "test_station_id": "STATION-QA-DESTRUCT",
+            "certificate_deadline": "14:00",
+            "shipping_entry": "GATE-SHIP-01",
+        },
+        {
+            "order_id": "ORD-KILN-B", "customer": "乙", "kiln_id": "KILN-B",
+            "artifact_ids": ["ART-B-1"],
+            "test_station_id": "STATION-QA-DESTRUCT",
+            "certificate_deadline": "13:40",
+            "shipping_entry": "GATE-SHIP-01",
+        },
+    ]
+
     revisions = [
         {
             "revision_id": "REV-A-01",
@@ -453,10 +585,40 @@ def build_package() -> dict:
         previous = entry["hash"]
         seq += 1
 
+    # 烧窑链段：导窑参数 + 同窑实物身份。
+    for kiln in kilns:
+        payload = {
+            "kiln_id": kiln["kiln_id"],
+            "firing_params": kiln["firing_params"],
+            "artifact_ids": [a["artifact_id"] for a in kiln["artifacts"]],
+        }
+        entry = {"seq": seq, "kind": "kiln_firing", "subject_id": kiln["kiln_id"],
+                 "digest": hash_canonical(payload), "prev_hash": previous}
+        entry["hash"] = hash_canonical({k: entry[k] for k in
+                                        ("seq", "kind", "subject_id", "digest", "prev_hash")})
+        chain.append(entry)
+        previous = entry["hash"]
+        seq += 1
+
+    # 见证试片链段：真实层次/格位、覆盖身份与一次性折断声明。
+    for kiln in kilns:
+        for coupon in kiln["witness_coupons"]:
+            payload = {k: coupon[k] for k in
+                       ("coupon_id", "kiln_id", "source_layer_id", "source_cell",
+                        "scope", "covers_artifact_ids", "breakable_once")}
+            entry = {"seq": seq, "kind": "witness_coupon",
+                     "subject_id": coupon["coupon_id"],
+                     "digest": hash_canonical(payload), "prev_hash": previous}
+            entry["hash"] = hash_canonical({k: entry[k] for k in
+                                            ("seq", "kind", "subject_id", "digest", "prev_hash")})
+            chain.append(entry)
+            previous = entry["hash"]
+            seq += 1
+
     package = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "package_id": "CLAY-MOLD-EXERCISE-2186",
-        "title": "陶模分层核验、对齐、材料工具与开窑调度样包",
+        "title": "陶模分层核验、对齐、材料工具、开窑调度与烧后合格票样包",
         "created_for": "Standalone vertical software exercise 2186",
         "chain": chain,
         "datums": datums,
@@ -465,6 +627,9 @@ def build_package() -> dict:
         "materials": materials,
         "orders": orders,
         "revisions": revisions,
+        "kilns": kilns,
+        "quality_room": quality_room,
+        "kiln_orders": kiln_orders,
     }
     package_path = EXAMPLES / "package.json"
     package_path.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
